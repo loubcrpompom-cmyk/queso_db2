@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between mb-4">
+    <h2>Inventario de prendas</h2>
+
+    <a href="/products/new" class="btn btn-dark">
+        + Nueva prenda
+    </a>
+</div>
+
+<div class="row g-4">
+
+    {% for product in products %}
+
+    <div class="col-md-4">
+
+        <div class="card shadow-sm h-100">
+
+            <img src="{{ product.image }}"
+                 class="card-img-top product-image"
+                 alt="{{ product.name }}">
+
+            <div class="card-body">
+
+                <h5>{{ product.name }}</h5>
+
+                <p class="text-muted">
+                    {{ product.category }}
+                </p>
+
+                <p>Precio: Bs. {{ product.price }}</p>
+                <p>Stock: {{ product.stock }}</p>
+
+                <a href="/products/{{ product._id }}"
+                   class="btn btn-outline-dark">
+                    Ver prenda
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+        <p>No hay prendas registradas.</p>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

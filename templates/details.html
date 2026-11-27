@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card shadow-sm p-4">
+
+    <div class="row">
+
+        <div class="col-md-5">
+            <img src="{{ product.image }}"
+                 alt="{{ product.name }}"
+                 class="img-fluid rounded">
+        </div>
+
+        <div class="col-md-7">
+
+            <h2>{{ product.name }}</h2>
+
+            <p>{{ product.description }}</p>
+
+            <p>
+                <strong>Categoría:</strong>
+                {{ product.category }}
+            </p>
+
+            <p>
+                <strong>Precio:</strong>
+                Bs. {{ product.price }}
+            </p>
+
+            <p>
+                <strong>Stock:</strong>
+                {{ product.stock }}
+            </p>
+
+            <a href="/products"
+               class="btn btn-secondary">
+                Volver
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

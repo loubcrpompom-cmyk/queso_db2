@@ -1,0 +1,76 @@
+from flask import (
+    Flask, render_template, request,
+    redirect, url_for, abort
+)
+from bson.objectid import ObjectId
+
+import database as dbase
+from product import validate_product
+
+app = Flask(__name__)
+
+db = dbase.dbConnection()
+products = db["products"]
+
+
+@app.route("/")
+def home():
+    return redirect(url_for("inventory"))
+
+
+@app.route("/products")
+def inventory():
+    items = list(products.find())
+
+    return render_template(
+        "index.html",
+        products=items
+    )
+
+
+@app.route("/products/new", methods=["GET", "POST"])
+def new_product():
+
+    if request.method == "POST":
+
+        product, errors = validate_product(request.form)
+
+        if errors:
+            return render_template(
+                "new.html",
+                errors=errors,
+                form=request.form
+            ), 400
+
+        products.insert_one(product.toDBCollection())
+
+        return redirect(url_for("inventory"))
+
+    return render_template(
+        "new.html",
+        errors=[],
+        form={}
+    )
+
+
+@app.route("/products/<id>")
+def product_detail(id):
+
+    if not ObjectId.is_valid(id):
+        abort(404)
+
+    product = products.find_one({
+        "_id": ObjectId(id)
+    })
+
+    if product is None:
+        abort(404)
+
+    return render_template(
+        "detail.html",
+        product=product
+    )
+
+
+if __name__ == "__main__":
+    app.run(debug=True, port=4000)
