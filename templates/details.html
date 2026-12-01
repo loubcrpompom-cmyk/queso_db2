@@ -7,7 +7,7 @@
     <div class="row">
 
         <div class="col-md-5">
-            <img src="{{ product.image }}"
+            <img src="{{ product.image|default(url_for('static', filename='img/prenda-sin-imagen.png'), true) }}"
                  alt="{{ product.name }}"
                  class="img-fluid rounded">
         </div>
@@ -33,7 +33,7 @@
                 {{ product.stock }}
             </p>
 
-            <a href="/products"
+            <a href="{{ url_for('inventory') }}"
                class="btn btn-secondary">
                 Volver
             </a>

@@ -20,11 +20,9 @@ def home():
 
 @app.route("/products")
 def inventory():
-    items = list(products.find())
-
     return render_template(
         "index.html",
-        products=items
+        products=products.find()
     )
 
 
@@ -67,7 +65,7 @@ def product_detail(id):
         abort(404)
 
     return render_template(
-        "detail.html",
+        "details.html",
         product=product
     )
 
