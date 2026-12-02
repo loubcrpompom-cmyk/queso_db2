@@ -70,18 +70,19 @@ def new_product():
 def product_detail(id):
 
     if not ObjectId.is_valid(id):
-        abort(404)
+        return render_template("product_not_found.html"), 404
 
     product = products.find_one({
         "_id": ObjectId(id)
     })
 
     if product is None:
-        abort(404)
+        return render_template("product_not_found.html"), 404
 
     return render_template(
         "details.html",
-        product=product
+        product=product,
+        can_delete="delete_product" in app.view_functions,
     )
 
 
