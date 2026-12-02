@@ -82,7 +82,6 @@ def product_detail(id):
     return render_template(
         "details.html",
         product=product,
-        can_delete="delete_product" in app.view_functions,
     )
 
 
@@ -124,6 +123,26 @@ def edit_product(id):
         form=existing_product,
         product_id=id
     )
+
+@app.route("/products/<id>/delete", methods=["GET", "POST"])
+def delete_product(id):
+    if not ObjectId.is_valid(id):
+        return render_template("product_not_found.html"), 404
+
+    query = {"_id": ObjectId(id)}
+
+    if request.method == "POST":
+        result = products.delete_one(query)
+        if result.deleted_count == 0:
+            return render_template("product_not_found.html"), 404
+        return redirect(url_for("inventory"))
+
+    product = products.find_one(query)
+    if product is None:
+        return render_template("product_not_found.html"), 404
+
+    return render_template("delete.html", product=product)
+
 
 if __name__ == "__main__":
     app.run(debug=True, port=4000)
