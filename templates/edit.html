@@ -1,5 +1,17 @@
 {% extends "base.html" %}
 
+{% block title %}Editar prenda{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('inventory') }}">Inventario</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('product_detail', id=product_id) }}">{{ form.get('name', 'Prenda') }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Editar</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block content %}
 
 <div class="card shadow-sm p-4 mx-auto"
@@ -67,18 +79,21 @@
                    required>
         </div>
 
-       <button type="submit" class="btn btn-dark">
-    Guardar cambios
-</button>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-dark">
+                Guardar cambios
+            </button>
 
-<a href="{{ url_for('product_detail', id=product_id) }}"
-   class="btn btn-secondary">
-    Cancelar
-</a>
+            <a href="{{ url_for('product_detail', id=product_id) }}"
+               class="btn btn-secondary">
+                Cancelar
+            </a>
 
-        <a href="/products" class="btn btn-secondary">
-            Cancelar
-        </a>
+            <a href="{{ url_for('delete_product', id=product_id) }}"
+               class="btn btn-outline-danger ms-sm-auto">
+                Eliminar prenda
+            </a>
+        </div>
 
     </form>
 </div>

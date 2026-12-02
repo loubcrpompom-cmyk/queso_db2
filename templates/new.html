@@ -1,5 +1,16 @@
 {% extends "base.html" %}
 
+{% block title %}Registrar prenda{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('inventory') }}">Inventario</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Registrar prenda</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block content %}
 
 <div class="card shadow-sm p-4 mx-auto"
@@ -15,7 +26,7 @@
         </div>
     {% endif %}
 
-    <form method="POST" action="/products/new">
+    <form method="POST" action="{{ url_for('new_product') }}">
 
         <div class="mb-3">
             <label class="form-label">Nombre</label>
@@ -70,7 +81,7 @@
             Guardar prenda
         </button>
 
-        <a href="/products" class="btn btn-secondary">
+        <a href="{{ url_for('inventory') }}" class="btn btn-secondary">
             Cancelar
         </a>
 
