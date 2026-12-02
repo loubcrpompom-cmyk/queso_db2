@@ -5,7 +5,7 @@ from flask import (
 from bson.objectid import ObjectId
 
 import database as dbase
-from product import validate_product
+from product import build_product_filters, validate_product
 
 app = Flask(__name__)
 
@@ -20,10 +20,25 @@ def home():
 
 @app.route("/products")
 def inventory():
+    filters = {
+        field: request.args.get(field, "").strip()
+        for field in ("name", "category", "min_price", "max_price")
+    }
+    query, errors = build_product_filters(filters)
+    categories = sorted(
+        {category for category in products.distinct("category")
+         if isinstance(category, str) and category.strip()},
+        key=str.casefold,
+    )
+
     return render_template(
         "index.html",
-        products=products.find()
-    )
+        products=products.find(query) if not errors else [],
+        categories=categories,
+        filters=filters,
+        filters_active=any(filters.values()),
+        errors=errors,
+    ), 400 if errors else 200
 
 
 @app.route("/products/new", methods=["GET", "POST"])

@@ -1,4 +1,5 @@
 from decimal import Decimal, InvalidOperation
+from re import escape
 from bson.decimal128 import Decimal128
 from bson.errors import InvalidDocument
 from urllib.parse import urlparse
@@ -24,6 +25,42 @@ class Product:
             "category": self.category,
             "image": self.image
         }
+
+
+def build_product_filters(filters):
+    query = {}
+    errors = []
+
+    if filters["name"]:
+        query["name"] = {"$regex": escape(filters["name"]), "$options": "i"}
+
+    if filters["category"]:
+        query["category"] = filters["category"]
+
+    bounds = {}
+    for field, operator, label in (
+        ("min_price", "$gte", "mínimo"),
+        ("max_price", "$lte", "máximo"),
+    ):
+        if not filters[field]:
+            continue
+
+        try:
+            price = Decimal(filters[field])
+            if not price.is_finite() or price < 0:
+                raise ValueError()
+            bounds[operator] = Decimal128(price)
+        except (ArithmeticError, ValueError):
+            errors.append(f"El precio {label} debe ser un número no negativo.")
+
+    if "$gte" in bounds and "$lte" in bounds:
+        if bounds["$gte"].to_decimal() > bounds["$lte"].to_decimal():
+            errors.append("El precio máximo debe ser igual o mayor al mínimo.")
+
+    if bounds:
+        query["price"] = bounds
+
+    return query, errors
 
 
 def validate_product(form):
