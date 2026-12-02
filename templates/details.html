@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('products.inventory') }}">Inventario</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm p-4">
+
+    <div class="row g-4">
+
+        <div class="col-md-5">
+            <img src="{{ product.image|default(url_for('static', filename='img/prenda-sin-imagen.png'), true) }}"
+                 alt="{{ product.name }}"
+                 class="img-fluid rounded">
+        </div>
+
+        <div class="col-md-7">
+
+            <h1 class="h2">{{ product.name }}</h1>
+
+            <p>{{ product.description }}</p>
+
+            <p>
+                <strong>Categoría:</strong>
+                {{ product.category }}
+            </p>
+
+            <p>
+                <strong>Precio:</strong>
+                Bs. {{ product.price }}
+            </p>
+
+            <p>
+                <strong>Stock:</strong>
+                {{ product.stock }}
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('products.edit_product', id=product._id) }}"
+                   class="btn btn-dark">
+                    Editar prenda
+                </a>
+                <a href="{{ url_for('products.delete_product', id=product._id) }}"
+                   class="btn btn-outline-danger">
+                    Eliminar prenda
+                </a>
+                <a href="{{ url_for('products.inventory') }}"
+                   class="btn btn-secondary">
+                    Volver al inventario
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

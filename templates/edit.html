@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Editar prenda{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('products.inventory') }}">Inventario</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('products.product_detail', id=product_id) }}">{{ form.get('name', 'Prenda') }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Editar</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<div class="card shadow-sm p-4 mx-auto"
+     style="max-width: 700px;">
+
+    <h2 class="mb-4">Actualizar una prenda</h2>
+
+    {% if errors %}
+        <div class="alert alert-danger">
+            {% for error in errors %}
+                <div>{{ error }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="POST"
+      action="{{ url_for('products.edit_product', id=product_id) }}">
+
+        <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <input type="text" name="name"
+                   class="form-control"
+                   value="{{ form.get('name', '') }}"
+                   required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Descripción</label>
+            <textarea name="description"
+                      class="form-control"
+                      required>{{ form.get('description', '') }}</textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Precio (Bs.)</label>
+            <input type="number" name="price"
+                   class="form-control"
+                   min="0.01" step="0.01"
+                   value="{{ form.get('price', '') }}"
+                   required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Stock</label>
+            <input type="number" name="stock"
+                   class="form-control"
+                   min="0" step="1"
+                   value="{{ form.get('stock', '') }}"
+                   required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Categoría</label>
+            <input type="text" name="category"
+                   class="form-control"
+                   value="{{ form.get('category', '') }}"
+                   required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="edit-image">URL de imagen (opcional)</label>
+            <input type="url" name="image" id="edit-image"
+                   class="form-control"
+                   value="{{ form.get('image') or '' }}"
+                   aria-describedby="edit-image-help">
+            <div class="form-text" id="edit-image-help">
+                Borra la URL para volver a la imagen por defecto.
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-dark">
+                Guardar cambios
+            </button>
+
+            <a href="{{ url_for('products.product_detail', id=product_id) }}"
+               class="btn btn-secondary">
+                Ver prenda
+            </a>
+
+            <a href="{{ url_for('products.delete_product', id=product_id) }}"
+               class="btn btn-outline-danger ms-sm-auto">
+                Eliminar prenda
+            </a>
+        </div>
+
+    </form>
+</div>
+
+{% endblock %}

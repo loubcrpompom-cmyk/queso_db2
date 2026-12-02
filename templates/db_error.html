@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Base de datos no disponible{% endblock %}
+
+{% block content %}
+<section class="card shadow-sm p-4">
+    <h1 class="h2">No se pudo conectar con MongoDB</h1>
+    <p>
+        Verifica que el servicio de MongoDB esté en ejecución y que
+        <code>MONGO_URI</code> apunte al servidor correcto.
+    </p>
+    <div>
+        <a href="{{ url_for('products.inventory') }}" class="btn btn-dark">
+            Reintentar
+        </a>
+    </div>
+</section>
+{% endblock %}
