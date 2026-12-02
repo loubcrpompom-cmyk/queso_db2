@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="card shadow-sm p-4">
+    <h1 class="h2">Prenda no encontrada</h1>
+    <p>No encontramos la prenda que solicitaste en el inventario.</p>
+    <div>
+        <a href="{{ url_for('inventory') }}" class="btn btn-dark">
+            Volver al inventario
+        </a>
+    </div>
+</section>
+{% endblock %}
