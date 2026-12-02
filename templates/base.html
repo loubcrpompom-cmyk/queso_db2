@@ -17,7 +17,7 @@
 
     <nav class="navbar navbar-expand-sm navbar-dark mb-4">
         <div class="container">
-            <a class="navbar-brand" href="{{ url_for('inventory') }}">
+            <a class="navbar-brand" href="{{ url_for('products.inventory') }}">
                 Tienda de Ropa
             </a>
 
@@ -31,14 +31,14 @@
             <div class="collapse navbar-collapse" id="main-nav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link{% if request.endpoint == 'inventory' %} active{% endif %}"
-                           href="{{ url_for('inventory') }}">
+                        <a class="nav-link{% if request.endpoint == 'products.inventory' %} active{% endif %}"
+                           href="{{ url_for('products.inventory') }}">
                             Inventario
                         </a>
                     </li>
                 </ul>
 
-                <a href="{{ url_for('new_product') }}"
+                <a href="{{ url_for('products.new_product') }}"
                    class="btn btn-outline-light">
                     Registrar prenda
                 </a>

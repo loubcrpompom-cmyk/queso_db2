@@ -5,8 +5,8 @@
 {% block breadcrumb %}
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{{ url_for('inventory') }}">Inventario</a></li>
-        <li class="breadcrumb-item"><a href="{{ url_for('product_detail', id=product_id) }}">{{ form.get('name', 'Prenda') }}</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('products.inventory') }}">Inventario</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('products.product_detail', id=product_id) }}">{{ form.get('name', 'Prenda') }}</a></li>
         <li class="breadcrumb-item active" aria-current="page">Editar</li>
     </ol>
 </nav>
@@ -28,7 +28,7 @@
     {% endif %}
 
     <form method="POST"
-      action="{{ url_for('edit_product', id=product_id) }}">
+      action="{{ url_for('products.edit_product', id=product_id) }}">
 
         <div class="mb-3">
             <label class="form-label">Nombre</label>
@@ -84,12 +84,12 @@
                 Guardar cambios
             </button>
 
-            <a href="{{ url_for('product_detail', id=product_id) }}"
+            <a href="{{ url_for('products.product_detail', id=product_id) }}"
                class="btn btn-secondary">
                 Cancelar
             </a>
 
-            <a href="{{ url_for('delete_product', id=product_id) }}"
+            <a href="{{ url_for('products.delete_product', id=product_id) }}"
                class="btn btn-outline-danger ms-sm-auto">
                 Eliminar prenda
             </a>

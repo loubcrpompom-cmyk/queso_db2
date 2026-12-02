@@ -5,8 +5,8 @@
 {% block breadcrumb %}
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{{ url_for('inventory') }}">Inventario</a></li>
-        <li class="breadcrumb-item"><a href="{{ url_for('product_detail', id=product._id) }}">{{ product.name }}</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('products.inventory') }}">Inventario</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('products.product_detail', id=product._id) }}">{{ product.name }}</a></li>
         <li class="breadcrumb-item active" aria-current="page">Eliminar</li>
     </ol>
 </nav>
@@ -19,9 +19,9 @@
     <p>Esta acción no se puede deshacer.</p>
 
     <form class="d-flex flex-wrap gap-2" method="post"
-          action="{{ url_for('delete_product', id=product._id) }}">
+          action="{{ url_for('products.delete_product', id=product._id) }}">
         <button class="btn btn-danger" type="submit">Confirmar eliminación</button>
-        <a class="btn btn-secondary" href="{{ url_for('product_detail', id=product._id) }}">
+        <a class="btn btn-secondary" href="{{ url_for('products.product_detail', id=product._id) }}">
             Cancelar
         </a>
     </form>

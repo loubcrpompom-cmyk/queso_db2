@@ -15,12 +15,12 @@
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
     <h1 class="h2 mb-0">Inventario de prendas</h1>
 
-    <a href="{{ url_for('new_product') }}" class="btn btn-dark">
+    <a href="{{ url_for('products.new_product') }}" class="btn btn-dark">
         + Nueva prenda
     </a>
 </div>
 
-<form class="card p-3 mb-4" action="{{ url_for('inventory') }}" method="get">
+<form class="card p-3 mb-4" action="{{ url_for('products.inventory') }}" method="get">
     <div class="row g-3">
         <div class="col-sm-6 col-lg-4">
             <label class="form-label" for="filter-name">Buscar por nombre</label>
@@ -53,7 +53,7 @@
         </div>
         <div class="col-12 d-flex flex-wrap gap-2">
             <button class="btn btn-dark" type="submit">Aplicar filtros</button>
-            <a class="btn btn-outline-secondary" href="{{ url_for('inventory') }}">Limpiar filtros</a>
+            <a class="btn btn-outline-secondary" href="{{ url_for('products.inventory') }}">Limpiar filtros</a>
         </div>
     </div>
 </form>
@@ -92,17 +92,17 @@
                 <p>Stock: {{ product.stock }}</p>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="{{ url_for('product_detail', id=product._id) }}"
+                    <a href="{{ url_for('products.product_detail', id=product._id) }}"
                        class="btn btn-outline-dark">
                         Ver prenda
                     </a>
 
-                    <a href="{{ url_for('edit_product', id=product._id) }}"
+                    <a href="{{ url_for('products.edit_product', id=product._id) }}"
                        class="btn btn-outline-primary">
                         Editar
                     </a>
 
-                    <a href="{{ url_for('delete_product', id=product._id) }}"
+                    <a href="{{ url_for('products.delete_product', id=product._id) }}"
                        class="btn btn-outline-danger">
                         Eliminar
                     </a>
@@ -122,7 +122,7 @@
                     No hay prendas que coincidan con los filtros.
                 {% else %}
                     No hay prendas registradas.
-                    <a href="{{ url_for('new_product') }}">Registrar la primera prenda</a>.
+                    <a href="{{ url_for('products.new_product') }}">Registrar la primera prenda</a>.
                 {% endif %}
             </p>
         </div>
