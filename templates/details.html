@@ -33,10 +33,15 @@
                 {{ product.stock }}
             </p>
 
-            <a href="/products"
-               class="btn btn-secondary">
-                Volver
-            </a>
+           <a href="{{ url_for('edit_product', id=product._id) }}"
+   class="btn btn-dark">
+    Editar prenda
+</a>
+
+<a href="/products"
+   class="btn btn-secondary">
+    Volver
+</a>
 
         </div>
 
