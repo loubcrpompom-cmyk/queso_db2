@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <h1 class="h2 mb-0">Inventario de prendas</h1>
+
+    <a href="{{ url_for('new_product') }}" class="btn btn-dark">
+        + Nueva prenda
+    </a>
+</div>
+
+<form class="card p-3 mb-4" action="{{ url_for('inventory') }}" method="get">
+    <div class="row g-3">
+        <div class="col-sm-6 col-lg-4">
+            <label class="form-label" for="filter-name">Buscar por nombre</label>
+            <input class="form-control" id="filter-name" name="name"
+                   value="{{ filters.name }}" placeholder="Ej. camisa">
+        </div>
+        <div class="col-sm-6 col-lg-4">
+            <label class="form-label" for="filter-category">Categoría</label>
+            <select class="form-select" id="filter-category" name="category">
+                <option value="">Todas las categorías</option>
+                {% if filters.category and filters.category not in categories %}
+                    <option value="{{ filters.category }}" selected>{{ filters.category }}</option>
+                {% endif %}
+                {% for category in categories %}
+                    <option value="{{ category }}"{% if category == filters.category %} selected{% endif %}>
+                        {{ category }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label class="form-label" for="min-price">Precio mínimo (Bs.)</label>
+            <input class="form-control" type="number" min="0" step="any"
+                   id="min-price" name="min_price" value="{{ filters.min_price }}">
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label class="form-label" for="max-price">Precio máximo (Bs.)</label>
+            <input class="form-control" type="number" min="0" step="any"
+                   id="max-price" name="max_price" value="{{ filters.max_price }}">
+        </div>
+        <div class="col-12 d-flex flex-wrap gap-2">
+            <button class="btn btn-dark" type="submit">Aplicar filtros</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('inventory') }}">Limpiar filtros</a>
+        </div>
+    </div>
+</form>
+
+{% if errors %}
+    <div class="alert alert-danger" role="alert">
+        <ul class="mb-0">
+            {% for error in errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+{% else %}
+<div class="row g-4">
+
+    {% for product in products %}
+
+    <div class="col-sm-6 col-lg-4">
+
+        <div class="card shadow-sm h-100">
+
+            <img src="{{ product.image|default(url_for('static', filename='img/prenda-sin-imagen.png'), true) }}"
+                 class="card-img-top product-image"
+                 alt="{{ product.name }}"
+                 loading="lazy">
+
+            <div class="card-body">
+
+                <h2 class="h5">{{ product.name }}</h2>
+
+                <p class="text-muted">
+                    {{ product.category }}
+                </p>
+
+                <p>Precio: Bs. {{ product.price }}</p>
+                <p>Stock: {{ product.stock }}</p>
+
+                <a href="{{ url_for('product_detail', id=product._id) }}"
+                   class="btn btn-outline-dark">
+                    Ver prenda
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+        <div class="col-12">
+            <p class="alert alert-light border mb-0">
+                {% if filters_active %}
+                    No hay prendas que coincidan con los filtros.
+                {% else %}
+                    No hay prendas registradas.
+                {% endif %}
+            </p>
+        </div>
+
+    {% endfor %}
+
+</div>
+{% endif %}
+
+{% endblock %}
