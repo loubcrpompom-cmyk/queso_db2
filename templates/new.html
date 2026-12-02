@@ -70,11 +70,14 @@
         </div>
 
         <div class="mb-3">
-            <label class="form-label">URL de imagen</label>
-            <input type="url" name="image"
+            <label class="form-label" for="new-image">URL de imagen (opcional)</label>
+            <input type="url" name="image" id="new-image"
                    class="form-control"
-                   value="{{ form.get('image', '') }}"
-                   required>
+                   value="{{ form.get('image') or '' }}"
+                   aria-describedby="new-image-help">
+            <div class="form-text" id="new-image-help">
+                Si dejas el campo vacío, se mostrará la imagen por defecto.
+            </div>
         </div>
 
         <button type="submit" class="btn btn-dark">
