@@ -80,9 +80,7 @@ def validate_product(form):
     if not category:
         errors.append("La categoría es obligatoria.")
 
-    if not image:
-        errors.append("La imagen es obligatoria.")
-    else:
+    if image:
         try:
             url = urlparse(image)
             if url.scheme not in ("http", "https") or not url.hostname:
