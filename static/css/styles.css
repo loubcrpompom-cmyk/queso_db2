@@ -1,0 +1,21 @@
+body {
+    background-color: #f5f3ef;
+}
+
+.navbar {
+    background-color: #34302e;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+}
+
+.product-image {
+    height: 240px;
+    object-fit: cover;
+}
+
+.breadcrumb a {
+    color: #34302e;
+}
