@@ -138,7 +138,7 @@ Cada documento de la colección `products` tiene:
 | `price` | Decimal128 | número mayor a 0 |
 | `stock` | entero | 0 o mayor |
 | `category` | texto | obligatorio |
-| `image` | texto | URL `http`/`https` obligatoria |
+| `image` | texto | opcional; si se indica debe ser una URL `http`/`https` (si queda vacía se muestra `static/img/prenda-sin-imagen.png`) |
 
 ## Solución de problemas
 
