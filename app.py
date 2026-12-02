@@ -85,5 +85,44 @@ def product_detail(id):
     )
 
 
+@app.route("/products/<id>/edit", methods=["GET", "POST"])
+def edit_product(id):
+
+    if not ObjectId.is_valid(id):
+        abort(404)
+
+    existing_product = products.find_one({
+        "_id": ObjectId(id)
+    })
+
+    if existing_product is None:
+        abort(404)
+
+    if request.method == "POST":
+
+        product, errors = validate_product(request.form)
+
+        if errors:
+            return render_template(
+                "edit.html",
+                errors=errors,
+                form=existing_product,
+                product_id=id
+            ), 400
+
+        products.update_one(
+            {"_id": ObjectId(id)},
+            {"$set": product.toDBCollection()}
+        )
+
+        return redirect(url_for("product_detail", id=id))
+
+    return render_template(
+        "edit.html",
+        errors=[],
+        form=existing_product,
+        product_id=id
+    )
+
 if __name__ == "__main__":
     app.run(debug=True, port=4000)
