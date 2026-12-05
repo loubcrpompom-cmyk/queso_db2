@@ -49,3 +49,29 @@ def delete_product(product_id):
     return _products().delete_one(
         {"_id": ObjectId(product_id)}
     ).deleted_count > 0
+
+def inventory_report_by_category():
+    pipeline = [
+        {
+            "$group": {
+                "_id": "$category",
+                "total_products": {
+                    "$sum": 1
+                },
+                "total_stock": {
+                    "$sum": "$stock"
+                },
+                "total_value": {
+                    "$sum": {
+                        "$multiply": ["$price", "$stock"]
+                    }
+                }
+            }
+        },
+        {
+            "$sort": {
+                "_id": 1
+            }
+        }
+    ]
+    return list(_products().aggregate(pipeline))

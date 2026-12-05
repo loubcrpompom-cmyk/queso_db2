@@ -1,4 +1,4 @@
-"""Rutas HTTP del inventario (Blueprint `products`)."""
+from decimal import Decimal
 from flask import Blueprint, redirect, render_template, request, url_for
 
 import repository
@@ -101,3 +101,35 @@ def delete_product(id):
         return product_not_found()
 
     return render_template("delete.html", product=product)
+
+
+@bp.route("/products/report")
+def inventory_report():
+    report = repository.inventory_report_by_category()
+
+    for category in report:
+        category["total_value"] = (
+            category["total_value"].to_decimal()
+        )
+
+    total_products = sum(
+        category["total_products"] for category in report
+    )
+
+    total_stock = sum(
+        category["total_stock"] for category in report
+    )
+
+    total_value = sum(
+        (category["total_value"] for category in report),
+        Decimal("0")
+    )
+
+    return render_template(
+        "report.html",
+        report=report,
+        total_categories=len(report),
+        total_products=total_products,
+        total_stock=total_stock,
+        total_value=total_value
+    )
