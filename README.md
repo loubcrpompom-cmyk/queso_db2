@@ -96,6 +96,11 @@ disponible, la aplicación muestra un aviso claro en lugar de fallar.
 | Edición | `/products/<id>/edit` | GET, POST | `edit.html` |
 | Confirmar eliminación | `/products/<id>/delete` | GET, POST | `delete.html` |
 
+En la parte superior del listado se muestra un **resumen del inventario**
+(prendas registradas, unidades en stock y prendas agotadas). Se calcula con
+todas las prendas en cada visita, así que se actualiza solo al registrar,
+editar o eliminar.
+
 La ruta `/` redirige al listado. Desde el menú superior y los botones de cada
 vista se llega a todas las pantallas sin escribir direcciones.
 
@@ -119,6 +124,7 @@ queso_db2/
 └── templates/           # Plantillas Jinja2 (todas extienden base.html)
     ├── base.html        # Layout con Bootstrap, menú y breadcrumbs
     ├── index.html       # Listado, búsqueda y filtros
+    ├── _summary.html    # Tarjetas del resumen del inventario
     ├── new.html         # Registro
     ├── details.html     # Ficha
     ├── edit.html        # Edición

@@ -30,6 +30,7 @@ def inventory():
         "index.html",
         products=repository.list_products(query) if not errors else [],
         categories=repository.list_categories(),
+        summary=repository.inventory_summary(),
         filters=filters,
         filters_active=any(filters.values()),
         errors=errors,
