@@ -1,4 +1,6 @@
-"""Acceso a datos: único módulo que habla con la colección `products`."""
+"""Acceso a los productos y al historial de reportes de MongoDB."""
+from datetime import datetime, timezone
+
 from bson.objectid import ObjectId
 
 from database import dbConnection
@@ -49,6 +51,50 @@ def delete_product(product_id):
         {"_id": ObjectId(product_id)}
     ).deleted_count > 0
 
+def inventory_report_by_category():
+    pipeline = [
+        {
+            "$group": {
+                "_id": "$category",
+                "total_products": {
+                    "$sum": 1
+                },
+                "total_stock": {
+                    "$sum": "$stock"
+                },
+                "total_value": {
+                    "$sum": {
+                        "$multiply": ["$price", "$stock"]
+                    }
+                }
+            }
+        },
+        {
+            "$sort": {
+                "_id": 1
+            }
+        }
+    ]
+    return list(_products().aggregate(pipeline))
+
+
+def save_inventory_report(categories):
+    return dbConnection()["reports"].insert_one({
+        "generated_at": datetime.now(timezone.utc),
+        "categories": categories,
+    }).inserted_id
+
+
+def list_inventory_reports():
+    return dbConnection()["reports"].find(
+        {}, {"generated_at": 1}
+    ).sort([("generated_at", -1), ("_id", -1)])
+
+
+def find_inventory_report(report_id):
+    if not ObjectId.is_valid(report_id):
+        return None
+    return dbConnection()["reports"].find_one({"_id": ObjectId(report_id)})
 
 def _notifications():
     return dbConnection()["notifications"]

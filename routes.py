@@ -1,5 +1,7 @@
+from decimal import Decimal
 
-from flask import Blueprint, redirect, render_template, request, url_for
+from bson.decimal128 import Decimal128
+from flask import Blueprint, abort, redirect, render_template, request, url_for
 
 
 import repository
@@ -135,3 +137,44 @@ def delete_product(id):
         return redirect(url_for("products.inventory"))
 
     return render_template("delete.html", product=product)
+
+
+@bp.route("/products/report", methods=["GET", "POST"])
+def inventory_report():
+    report = repository.inventory_report_by_category()
+    if request.method == "POST":
+        report_id = repository.save_inventory_report(report)
+        return redirect(url_for("products.report_detail", id=report_id), code=303)
+    return render_inventory_report("report.html", report)
+
+
+@bp.route("/reports")
+def report_history():
+    return render_template("reports.html", reports=repository.list_inventory_reports())
+
+
+@bp.route("/reports/<id>")
+def report_detail(id):
+    snapshot = repository.find_inventory_report(id)
+    if snapshot is None:
+        abort(404, description="No se encontró el reporte solicitado.")
+    return render_inventory_report(
+        "report_detail.html", snapshot["categories"], snapshot["generated_at"]
+    )
+
+
+def render_inventory_report(template, report, generated_at=None):
+    for category in report:
+        value = category["total_value"]
+        category["total_value"] = (
+            value.to_decimal() if isinstance(value, Decimal128) else Decimal(str(value))
+        )
+    return render_template(
+        template,
+        report=report,
+        generated_at=generated_at,
+        total_categories=len(report),
+        total_products=sum(category["total_products"] for category in report),
+        total_stock=sum(category["total_stock"] for category in report),
+        total_value=sum((category["total_value"] for category in report), Decimal("0")),
+    )
