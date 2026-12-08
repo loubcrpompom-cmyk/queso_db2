@@ -45,7 +45,6 @@ def update_product(product_id, product):
 
 
 def delete_product(product_id):
-    """True si se eliminó un documento."""
     if not is_valid_id(product_id):
         return False
     return _products().delete_one(
@@ -96,3 +95,10 @@ def find_inventory_report(report_id):
     if not ObjectId.is_valid(report_id):
         return None
     return dbConnection()["reports"].find_one({"_id": ObjectId(report_id)})
+
+def _notifications():
+    return dbConnection()["notifications"]
+
+
+def insert_notification(notification):
+    return _notifications().insert_one(notification).inserted_id
