@@ -24,15 +24,23 @@
             align-items-center gap-3 mb-4">
 
     <h1 class="h2 mb-0">
-        Reporte de inventario por categoría
+        {% block report_heading %}Reporte de inventario por categoría{% endblock %}
     </h1>
 
-    <a href="{{ url_for('products.inventory') }}"
-       class="btn btn-outline-dark">
-        Volver al inventario
-    </a>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('products.report_history') }}" class="btn btn-outline-dark">
+            Historial de reportes
+        </a>
+        {% block report_actions %}
+            <form method="post" action="{{ url_for('products.inventory_report') }}">
+                <button type="submit" class="btn btn-dark">Generar y guardar reporte</button>
+            </form>
+        {% endblock %}
+    </div>
 
 </div>
+
+{% block report_date %}{% endblock %}
 
 <div class="row g-3 mb-4">
 
@@ -117,7 +125,7 @@
 {% else %}
 
 <div class="alert alert-info">
-    No hay productos registrados para generar el reporte.
+    El inventario de este reporte está vacío.
 </div>
 
 {% endif %}
