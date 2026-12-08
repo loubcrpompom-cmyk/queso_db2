@@ -43,9 +43,16 @@ def update_product(product_id, product):
 
 
 def delete_product(product_id):
-    """True si se eliminó un documento."""
     if not is_valid_id(product_id):
         return False
     return _products().delete_one(
         {"_id": ObjectId(product_id)}
     ).deleted_count > 0
+
+
+def _notifications():
+    return dbConnection()["notifications"]
+
+
+def insert_notification(notification):
+    return _notifications().insert_one(notification).inserted_id
