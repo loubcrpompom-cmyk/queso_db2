@@ -12,8 +12,18 @@ def is_valid_id(product_id):
     return ObjectId.is_valid(product_id)
 
 
-def list_products(query=None):
-    return _products().find(query or {})
+def list_products(query=None, sort=None):
+    """Prendas que cumplen `query`, ordenadas según `sort` (lista de MongoDB).
+
+    La colación `es` (strength 2) hace que el orden por nombre ignore
+    mayúsculas/minúsculas y respete el alfabeto español.
+    """
+    cursor = _products().find(query or {}).collation(
+        {"locale": "es", "strength": 2}
+    )
+    if sort:
+        cursor = cursor.sort(sort)
+    return cursor
 
 
 def list_categories():

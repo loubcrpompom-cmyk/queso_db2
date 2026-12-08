@@ -51,9 +51,20 @@
             <input class="form-control" type="number" min="0" step="any"
                    id="max-price" name="max_price" value="{{ filters.max_price }}">
         </div>
+        <div class="col-sm-6 col-lg-4">
+            <label class="form-label" for="sort">Ordenar por</label>
+            <select class="form-select" id="sort" name="sort">
+                <option value="">Sin ordenar</option>
+                {% for key, option in sort_options.items() %}
+                    <option value="{{ key }}"{% if key == sort %} selected{% endif %}>
+                        {{ option[0] }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
         <div class="col-12 d-flex flex-wrap gap-2">
-            <button class="btn btn-dark" type="submit">Aplicar filtros</button>
-            <a class="btn btn-outline-secondary" href="{{ url_for('products.inventory') }}">Limpiar filtros</a>
+            <button class="btn btn-dark" type="submit">Aplicar filtros y orden</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('products.inventory') }}">Limpiar</a>
         </div>
     </div>
 </form>

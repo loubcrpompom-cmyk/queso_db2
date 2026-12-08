@@ -102,6 +102,11 @@ vista se llega a todas las pantallas sin escribir direcciones.
 Filtros del listado (parámetros de la URL): `name`, `category`, `min_price` y
 `max_price`.
 
+Orden del listado (parámetro `sort`, se combina con los filtros):
+`name_asc` (nombre de A a Z), `price_asc` (precio de menor a mayor) y
+`price_desc` (precio de mayor a menor). Ejemplo:
+`/products?category=Camisas&sort=price_desc`.
+
 ## Estructura del proyecto
 
 ```text
