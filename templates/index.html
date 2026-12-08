@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_stock_status.html" import stock_status %}
 
 {% block title %}Inventario{% endblock %}
 
@@ -89,7 +90,7 @@
                 </p>
 
                 <p>Precio: Bs. {{ product.price }}</p>
-                <p>Stock: {{ product.stock }}</p>
+                <p>Stock: {{ product.stock }} {{ stock_status(product.stock) }}</p>
 
                 <div class="d-flex flex-wrap gap-2">
                     <a href="{{ url_for('products.product_detail', id=product._id) }}"
