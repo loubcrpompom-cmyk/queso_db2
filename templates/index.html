@@ -76,10 +76,12 @@
 
         <div class="card shadow-sm h-100">
 
-            <img src="{{ product.image|default(url_for('static', filename='img/prenda-sin-imagen.png'), true) }}"
-                 class="card-img-top product-image"
-                 alt="{{ product.name }}"
-                 loading="lazy">
+            <img src="{{ product_image(product.get('image')) }}"
+     class="card-img-top product-image"
+     alt="{{ product.name }}"
+     loading="lazy"
+     data-fallback="{{ default_product_image() }}"
+     onerror="this.onerror=null; this.src=this.dataset.fallback;">
 
             <div class="card-body">
 
