@@ -38,18 +38,18 @@ def insert_product(product):
 
 
 def update_product(product_id, product):
-    return _products().update_one(
+    return _products().find_one_and_update(
         {"_id": ObjectId(product_id)},
         {"$set": product.toDBCollection()},
-    ).matched_count > 0
+    )
 
 
 def delete_product(product_id):
     if not is_valid_id(product_id):
-        return False
-    return _products().delete_one(
+        return None
+    return _products().find_one_and_delete(
         {"_id": ObjectId(product_id)}
-    ).deleted_count > 0
+    )
 
 def inventory_report_by_category():
     pipeline = [

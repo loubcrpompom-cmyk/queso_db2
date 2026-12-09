@@ -55,9 +55,9 @@ def new_product():
         product_data = product.toDBCollection()
 
         generate_notification(
-          "PRODUCT_CREATED",
-           product_id,
-           product_data
+            "PRODUCT_CREATED",
+            product_id,
+            product_data
         )
 
         check_out_of_stock(product_id, product_data)
@@ -94,21 +94,22 @@ def edit_product(id):
                 product_id=id,
             ), 400
 
-        if not repository.update_product(id, product):
-           return product_not_found()
+        previous_product = repository.update_product(id, product)
+        if previous_product is None:
+            return product_not_found()
 
         product_data = product.toDBCollection()
 
         generate_notification(
-          "PRODUCT_UPDATED",
-           id,
-           product_data
-        ) 
+            "PRODUCT_UPDATED",
+            id,
+            product_data
+        )
 
         check_out_of_stock(
-         id,
-         product_data,
-         previous_stock=existing_product["stock"]
+            id,
+            product_data,
+            previous_stock=previous_product["stock"]
         )
         return redirect(url_for("products.product_detail", id=id))
 
@@ -119,13 +120,9 @@ def edit_product(id):
 
 @bp.route("/products/<id>/delete", methods=["GET", "POST"])
 def delete_product(id):
-    product = repository.find_product(id)
-
-    if product is None:
-        return product_not_found()
-
     if request.method == "POST":
-        if not repository.delete_product(id):
+        product = repository.delete_product(id)
+        if product is None:
             return product_not_found()
 
         generate_notification(
@@ -135,6 +132,10 @@ def delete_product(id):
         )
 
         return redirect(url_for("products.inventory"))
+
+    product = repository.find_product(id)
+    if product is None:
+        return product_not_found()
 
     return render_template("delete.html", product=product)
 
