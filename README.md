@@ -5,6 +5,10 @@ de una tienda de ropa, hecho con **Flask**, **Jinja2**, **Bootstrap 5** y
 **MongoDB**. Permite registrar, listar, buscar/filtrar, ver, editar y eliminar
 prendas. Amplía el repositorio base Python-Flask-MongoDB.
 
+## Video de presentación
+
+[Ver la demostración del sprint final en YouTube](https://youtu.be/SYLkMLx04xE)
+
 ## Requisitos
 
 | Herramienta | Versión recomendada |
