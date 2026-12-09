@@ -11,6 +11,38 @@ from notifications import generate_notification, check_out_of_stock
 bp = Blueprint("products", __name__)
 
 FILTER_FIELDS = ("name", "category", "min_price", "max_price")
+NOTIFICATION_TYPES = {
+    "PRODUCT_CREATED": "Registro",
+    "PRODUCT_UPDATED": "Actualización",
+    "PRODUCT_DELETED": "Eliminación",
+    "OUT_OF_STOCK": "Sin stock",
+}
+
+
+@bp.route("/notifications")
+def notification_history():
+    event_type = request.args.get("type", "")
+    if event_type and event_type not in NOTIFICATION_TYPES:
+        abort(400, description="Tipo de notificación inválido.")
+
+    return render_template(
+        "notifications.html",
+        notifications=repository.list_notifications(event_type),
+        notification_types=NOTIFICATION_TYPES,
+        selected_type=event_type,
+        unread_count=repository.count_unread_notifications(),
+    )
+
+
+@bp.post("/notifications/<id>/read")
+def read_notification(id):
+    if not repository.mark_notification_read(id):
+        abort(404, description="No se encontró la notificación.")
+
+    event_type = request.form.get("type", "")
+    if event_type in NOTIFICATION_TYPES:
+        return redirect(url_for("products.notification_history", type=event_type), code=303)
+    return redirect(url_for("products.notification_history"), code=303)
 
 
 def product_not_found():
@@ -55,9 +87,9 @@ def new_product():
         product_data = product.toDBCollection()
 
         generate_notification(
-          "PRODUCT_CREATED",
-           product_id,
-           product_data
+            "PRODUCT_CREATED",
+            product_id,
+            product_data
         )
 
         check_out_of_stock(product_id, product_data)
@@ -94,21 +126,22 @@ def edit_product(id):
                 product_id=id,
             ), 400
 
-        if not repository.update_product(id, product):
-           return product_not_found()
+        previous_product = repository.update_product(id, product)
+        if previous_product is None:
+            return product_not_found()
 
         product_data = product.toDBCollection()
 
         generate_notification(
-          "PRODUCT_UPDATED",
-           id,
-           product_data
-        ) 
+            "PRODUCT_UPDATED",
+            id,
+            product_data
+        )
 
         check_out_of_stock(
-         id,
-         product_data,
-         previous_stock=existing_product["stock"]
+            id,
+            product_data,
+            previous_stock=previous_product["stock"]
         )
         return redirect(url_for("products.product_detail", id=id))
 
@@ -119,13 +152,9 @@ def edit_product(id):
 
 @bp.route("/products/<id>/delete", methods=["GET", "POST"])
 def delete_product(id):
-    product = repository.find_product(id)
-
-    if product is None:
-        return product_not_found()
-
     if request.method == "POST":
-        if not repository.delete_product(id):
+        product = repository.delete_product(id)
+        if product is None:
             return product_not_found()
 
         generate_notification(
@@ -135,6 +164,10 @@ def delete_product(id):
         )
 
         return redirect(url_for("products.inventory"))
+
+    product = repository.find_product(id)
+    if product is None:
+        return product_not_found()
 
     return render_template("delete.html", product=product)
 
