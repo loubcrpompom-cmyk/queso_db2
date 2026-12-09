@@ -36,6 +36,35 @@ def list_categories():
     )
 
 
+def inventory_summary():
+    """Resumen de TODAS las prendas registradas (se calcula en cada consulta).
+
+    - total_products: cantidad de prendas
+    - total_units:    suma del stock de todas las prendas
+    - out_of_stock:   prendas con stock 0 (agotadas)
+    """
+    result = list(_products().aggregate([
+        {"$group": {
+            "_id": None,
+            "total_products": {"$sum": 1},
+            "total_units": {"$sum": "$stock"},
+            "out_of_stock": {"$sum": {
+                "$cond": [{"$lte": ["$stock", 0]}, 1, 0]
+            }},
+        }},
+    ]))
+
+    if not result:
+        return {"total_products": 0, "total_units": 0, "out_of_stock": 0}
+
+    summary = result[0]
+    return {
+        "total_products": summary["total_products"],
+        "total_units": summary["total_units"],
+        "out_of_stock": summary["out_of_stock"],
+    }
+
+
 def find_product(product_id):
     """Devuelve el documento o None (también si el id no es válido)."""
     if not is_valid_id(product_id):

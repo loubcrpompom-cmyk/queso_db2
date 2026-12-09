@@ -72,6 +72,7 @@ def inventory():
         products=(repository.list_products(query, sort_order)
                   if not errors else []),
         categories=repository.list_categories(),
+        summary=repository.inventory_summary(),
         filters=filters,
         filters_active=any(filters.values()),
         sort=sort,

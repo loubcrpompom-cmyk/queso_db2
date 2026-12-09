@@ -1,0 +1,20 @@
+<section class="row g-3 mb-4" aria-label="Resumen del inventario">
+    <div class="col-sm-4">
+        <div class="card shadow-sm text-center p-3 h-100">
+            <div class="text-muted small">Prendas registradas</div>
+            <div class="display-6 fw-semibold" id="summary-total-products">{{ summary.total_products }}</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card shadow-sm text-center p-3 h-100">
+            <div class="text-muted small">Unidades en stock</div>
+            <div class="display-6 fw-semibold" id="summary-total-units">{{ summary.total_units }}</div>
+        </div>
+    </div>
+    <div class="col-sm-4">
+        <div class="card shadow-sm text-center p-3 h-100">
+            <div class="text-muted small">Prendas agotadas</div>
+            <div class="display-6 fw-semibold{% if summary.out_of_stock %} text-danger{% endif %}" id="summary-out-of-stock">{{ summary.out_of_stock }}</div>
+        </div>
+    </div>
+</section>
