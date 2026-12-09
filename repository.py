@@ -102,3 +102,21 @@ def _notifications():
 
 def insert_notification(notification):
     return _notifications().insert_one(notification).inserted_id
+
+
+def list_notifications(event_type=""):
+    query = {"type": event_type} if event_type else {}
+    return _notifications().find(query).sort([("created_at", -1), ("_id", -1)])
+
+
+def count_unread_notifications():
+    return _notifications().count_documents({"read": {"$ne": True}})
+
+
+def mark_notification_read(notification_id):
+    if not ObjectId.is_valid(notification_id):
+        return False
+    result = _notifications().update_one(
+        {"_id": ObjectId(notification_id)}, {"$set": {"read": True}}
+    )
+    return result.matched_count > 0

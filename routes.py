@@ -11,6 +11,38 @@ from notifications import generate_notification, check_out_of_stock
 bp = Blueprint("products", __name__)
 
 FILTER_FIELDS = ("name", "category", "min_price", "max_price")
+NOTIFICATION_TYPES = {
+    "PRODUCT_CREATED": "Registro",
+    "PRODUCT_UPDATED": "Actualización",
+    "PRODUCT_DELETED": "Eliminación",
+    "OUT_OF_STOCK": "Sin stock",
+}
+
+
+@bp.route("/notifications")
+def notification_history():
+    event_type = request.args.get("type", "")
+    if event_type and event_type not in NOTIFICATION_TYPES:
+        abort(400, description="Tipo de notificación inválido.")
+
+    return render_template(
+        "notifications.html",
+        notifications=repository.list_notifications(event_type),
+        notification_types=NOTIFICATION_TYPES,
+        selected_type=event_type,
+        unread_count=repository.count_unread_notifications(),
+    )
+
+
+@bp.post("/notifications/<id>/read")
+def read_notification(id):
+    if not repository.mark_notification_read(id):
+        abort(404, description="No se encontró la notificación.")
+
+    event_type = request.form.get("type", "")
+    if event_type in NOTIFICATION_TYPES:
+        return redirect(url_for("products.notification_history", type=event_type), code=303)
+    return redirect(url_for("products.notification_history"), code=303)
 
 
 def product_not_found():
