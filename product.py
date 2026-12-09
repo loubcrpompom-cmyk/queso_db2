@@ -69,6 +69,26 @@ def build_product_filters(filters):
     return query, errors
 
 
+# Criterios de orden disponibles: clave -> (texto visible, orden en MongoDB).
+# Siempre se desempata por nombre y _id para que el orden sea estable.
+SORT_OPTIONS = {
+    "name_asc": ("Nombre (A a Z)", [("name", 1), ("_id", 1)]),
+    "price_asc": ("Precio (menor a mayor)", [("price", 1), ("name", 1), ("_id", 1)]),
+    "price_desc": ("Precio (mayor a menor)", [("price", -1), ("name", 1), ("_id", 1)]),
+}
+
+
+def build_product_sort(sort):
+    """Devuelve (orden de MongoDB o None, lista de errores)."""
+    if not sort:
+        return None, []
+
+    if sort not in SORT_OPTIONS:
+        return None, ["El criterio de orden no es válido."]
+
+    return SORT_OPTIONS[sort][1], []
+
+
 def validate_product(form):
     errors = []
 

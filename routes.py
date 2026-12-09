@@ -5,8 +5,9 @@ from flask import Blueprint, abort, redirect, render_template, request, url_for
 
 
 import repository
-from product import build_product_filters, validate_product
 from notifications import generate_notification, check_out_of_stock
+from product import (SORT_OPTIONS, build_product_filters, build_product_sort,
+                     validate_product)
 
 bp = Blueprint("products", __name__)
 
@@ -60,14 +61,21 @@ def inventory():
         field: request.args.get(field, "").strip()
         for field in FILTER_FIELDS
     }
+    sort = request.args.get("sort", "").strip()
+
     query, errors = build_product_filters(filters)
+    sort_order, sort_errors = build_product_sort(sort)
+    errors += sort_errors
 
     return render_template(
         "index.html",
-        products=repository.list_products(query) if not errors else [],
+        products=(repository.list_products(query, sort_order)
+                  if not errors else []),
         categories=repository.list_categories(),
         filters=filters,
         filters_active=any(filters.values()),
+        sort=sort,
+        sort_options=SORT_OPTIONS,
         errors=errors,
     ), 400 if errors else 200
 
