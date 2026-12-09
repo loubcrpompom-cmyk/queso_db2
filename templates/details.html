@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_stock_status.html" import stock_status %}
 
 {% block title %}{{ product.name }}{% endblock %}
 
@@ -17,10 +18,11 @@
 
     <div class="row g-4">
 
-        <div class="col-md-5">
-            <img src="{{ product.image|default(url_for('static', filename='img/prenda-sin-imagen.png'), true) }}"
-                 alt="{{ product.name }}"
-                 class="img-fluid rounded">
+        <img src="{{ product_image(product.get('image')) }}"
+     alt="{{ product.name }}"
+     class="img-fluid rounded"
+     data-fallback="{{ default_product_image() }}"
+     onerror="this.onerror=null; this.src=this.dataset.fallback;">
         </div>
 
         <div class="col-md-7">
@@ -42,6 +44,7 @@
             <p>
                 <strong>Stock:</strong>
                 {{ product.stock }}
+                {{ stock_status(product.stock) }}
             </p>
 
             <div class="d-flex flex-wrap gap-2">

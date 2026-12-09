@@ -1,0 +1,19 @@
+{% extends "report.html" %}
+
+{% block title %}Detalle del reporte{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('products.inventory') }}">Inventario</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('products.report_history') }}">Historial de reportes</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Detalle del reporte</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block report_heading %}Detalle del reporte{% endblock %}
+{% block report_actions %}{% endblock %}
+{% block report_date %}
+<p class="text-muted">Generado el {{ generated_at.strftime('%d/%m/%Y a las %H:%M:%S') }} UTC</p>
+{% endblock %}

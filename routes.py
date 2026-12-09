@@ -1,13 +1,49 @@
-"""Rutas HTTP del inventario (Blueprint `products`)."""
-from flask import Blueprint, redirect, render_template, request, url_for
+from decimal import Decimal
+
+from bson.decimal128 import Decimal128
+from flask import Blueprint, abort, redirect, render_template, request, url_for
+
 
 import repository
+from notifications import generate_notification, check_out_of_stock
 from product import (SORT_OPTIONS, build_product_filters, build_product_sort,
                      validate_product)
 
 bp = Blueprint("products", __name__)
 
 FILTER_FIELDS = ("name", "category", "min_price", "max_price")
+NOTIFICATION_TYPES = {
+    "PRODUCT_CREATED": "Registro",
+    "PRODUCT_UPDATED": "Actualización",
+    "PRODUCT_DELETED": "Eliminación",
+    "OUT_OF_STOCK": "Sin stock",
+}
+
+
+@bp.route("/notifications")
+def notification_history():
+    event_type = request.args.get("type", "")
+    if event_type and event_type not in NOTIFICATION_TYPES:
+        abort(400, description="Tipo de notificación inválido.")
+
+    return render_template(
+        "notifications.html",
+        notifications=repository.list_notifications(event_type),
+        notification_types=NOTIFICATION_TYPES,
+        selected_type=event_type,
+        unread_count=repository.count_unread_notifications(),
+    )
+
+
+@bp.post("/notifications/<id>/read")
+def read_notification(id):
+    if not repository.mark_notification_read(id):
+        abort(404, description="No se encontró la notificación.")
+
+    event_type = request.form.get("type", "")
+    if event_type in NOTIFICATION_TYPES:
+        return redirect(url_for("products.notification_history", type=event_type), code=303)
+    return redirect(url_for("products.notification_history"), code=303)
 
 
 def product_not_found():
@@ -54,7 +90,17 @@ def new_product():
                 "new.html", errors=errors, form=request.form
             ), 400
 
-        repository.insert_product(product)
+        product_id = repository.insert_product(product)
+
+        product_data = product.toDBCollection()
+
+        generate_notification(
+            "PRODUCT_CREATED",
+            product_id,
+            product_data
+        )
+
+        check_out_of_stock(product_id, product_data)
         return redirect(url_for("products.inventory"))
 
     return render_template("new.html", errors=[], form={})
@@ -88,7 +134,23 @@ def edit_product(id):
                 product_id=id,
             ), 400
 
-        repository.update_product(id, product)
+        previous_product = repository.update_product(id, product)
+        if previous_product is None:
+            return product_not_found()
+
+        product_data = product.toDBCollection()
+
+        generate_notification(
+            "PRODUCT_UPDATED",
+            id,
+            product_data
+        )
+
+        check_out_of_stock(
+            id,
+            product_data,
+            previous_stock=previous_product["stock"]
+        )
         return redirect(url_for("products.product_detail", id=id))
 
     return render_template(
@@ -99,13 +161,61 @@ def edit_product(id):
 @bp.route("/products/<id>/delete", methods=["GET", "POST"])
 def delete_product(id):
     if request.method == "POST":
-        if not repository.delete_product(id):
+        product = repository.delete_product(id)
+        if product is None:
             return product_not_found()
+
+        generate_notification(
+            "PRODUCT_DELETED",
+            id,
+            product
+        )
+
         return redirect(url_for("products.inventory"))
 
     product = repository.find_product(id)
-
     if product is None:
         return product_not_found()
 
     return render_template("delete.html", product=product)
+
+
+@bp.route("/products/report", methods=["GET", "POST"])
+def inventory_report():
+    report = repository.inventory_report_by_category()
+    if request.method == "POST":
+        report_id = repository.save_inventory_report(report)
+        return redirect(url_for("products.report_detail", id=report_id), code=303)
+    return render_inventory_report("report.html", report)
+
+
+@bp.route("/reports")
+def report_history():
+    return render_template("reports.html", reports=repository.list_inventory_reports())
+
+
+@bp.route("/reports/<id>")
+def report_detail(id):
+    snapshot = repository.find_inventory_report(id)
+    if snapshot is None:
+        abort(404, description="No se encontró el reporte solicitado.")
+    return render_inventory_report(
+        "report_detail.html", snapshot["categories"], snapshot["generated_at"]
+    )
+
+
+def render_inventory_report(template, report, generated_at=None):
+    for category in report:
+        value = category["total_value"]
+        category["total_value"] = (
+            value.to_decimal() if isinstance(value, Decimal128) else Decimal(str(value))
+        )
+    return render_template(
+        template,
+        report=report,
+        generated_at=generated_at,
+        total_categories=len(report),
+        total_products=sum(category["total_products"] for category in report),
+        total_stock=sum(category["total_stock"] for category in report),
+        total_value=sum((category["total_value"] for category in report), Decimal("0")),
+    )

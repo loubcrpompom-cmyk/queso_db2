@@ -4,6 +4,12 @@ from bson.decimal128 import Decimal128
 from bson.errors import InvalidDocument
 from urllib.parse import urlparse
 
+def normalize_image(image):
+    if not isinstance(image, str):
+        return ""
+
+    return image.strip()
+
 class Product:
 
     def __init__(self, name, description, price,
@@ -14,7 +20,7 @@ class Product:
         self.price = price
         self.stock = stock
         self.category = category
-        self.image = image
+        self.image = normalize_image(image)
 
     def toDBCollection(self):
         return {
@@ -89,7 +95,7 @@ def validate_product(form):
     name = form.get("name", "").strip()
     description = form.get("description", "").strip()
     category = form.get("category", "").strip()
-    image = form.get("image", "").strip()
+    image = normalize_image(form.get("image"))
 
     if not name:
         errors.append("El nombre es obligatorio.")

@@ -1,4 +1,6 @@
-"""Acceso a datos: único módulo que habla con la colección `products`."""
+"""Acceso a los productos y al historial de reportes de MongoDB."""
+from datetime import datetime, timezone
+
 from bson.objectid import ObjectId
 
 from database import dbConnection
@@ -46,16 +48,85 @@ def insert_product(product):
 
 
 def update_product(product_id, product):
-    return _products().update_one(
+    return _products().find_one_and_update(
         {"_id": ObjectId(product_id)},
         {"$set": product.toDBCollection()},
-    ).matched_count > 0
+    )
 
 
 def delete_product(product_id):
-    """True si se eliminó un documento."""
     if not is_valid_id(product_id):
-        return False
-    return _products().delete_one(
+        return None
+    return _products().find_one_and_delete(
         {"_id": ObjectId(product_id)}
-    ).deleted_count > 0
+    )
+
+def inventory_report_by_category():
+    pipeline = [
+        {
+            "$group": {
+                "_id": "$category",
+                "total_products": {
+                    "$sum": 1
+                },
+                "total_stock": {
+                    "$sum": "$stock"
+                },
+                "total_value": {
+                    "$sum": {
+                        "$multiply": ["$price", "$stock"]
+                    }
+                }
+            }
+        },
+        {
+            "$sort": {
+                "_id": 1
+            }
+        }
+    ]
+    return list(_products().aggregate(pipeline))
+
+
+def save_inventory_report(categories):
+    return dbConnection()["reports"].insert_one({
+        "generated_at": datetime.now(timezone.utc),
+        "categories": categories,
+    }).inserted_id
+
+
+def list_inventory_reports():
+    return dbConnection()["reports"].find(
+        {}, {"generated_at": 1}
+    ).sort([("generated_at", -1), ("_id", -1)])
+
+
+def find_inventory_report(report_id):
+    if not ObjectId.is_valid(report_id):
+        return None
+    return dbConnection()["reports"].find_one({"_id": ObjectId(report_id)})
+
+def _notifications():
+    return dbConnection()["notifications"]
+
+
+def insert_notification(notification):
+    return _notifications().insert_one(notification).inserted_id
+
+
+def list_notifications(event_type=""):
+    query = {"type": event_type} if event_type else {}
+    return _notifications().find(query).sort([("created_at", -1), ("_id", -1)])
+
+
+def count_unread_notifications():
+    return _notifications().count_documents({"read": {"$ne": True}})
+
+
+def mark_notification_read(notification_id):
+    if not ObjectId.is_valid(notification_id):
+        return False
+    result = _notifications().update_one(
+        {"_id": ObjectId(notification_id)}, {"$set": {"read": True}}
+    )
+    return result.matched_count > 0

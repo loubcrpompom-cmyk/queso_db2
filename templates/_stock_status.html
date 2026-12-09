@@ -1,0 +1,9 @@
+{% macro stock_status(stock) -%}
+    {% if stock == 0 %}
+        <span class="badge text-bg-danger">Agotado</span>
+    {% elif stock <= 5 %}
+        <span class="badge text-bg-warning">Stock bajo</span>
+    {% else %}
+        <span class="badge text-bg-success">Disponible</span>
+    {% endif %}
+{%- endmacro %}
