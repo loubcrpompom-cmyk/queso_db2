@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Reposición{% endblock %}
+{% block content %}
+<h1 class="h2">Prendas para reponer</h1>
+<p>Se muestran primero las prendas a las que les faltan más unidades para alcanzar su mínimo.</p>
+<div class="card shadow-sm p-3">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Prenda</th><th>Categoría</th><th>Stock actual</th>
+                    <th>Mínimo</th><th>Unidades faltantes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('products.product_detail', id=product._id) }}">
+                                {{ product.name }}
+                            </a>
+                        </td>
+                        <td>{{ product.category }}</td>
+                        <td>{{ product.stock }}</td>
+                        <td>{{ product.min_stock }}</td>
+                        <td><strong>{{ product.missing }}</strong></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-center py-4">No hay prendas pendientes de reposición.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+<a class="btn btn-secondary mt-3" href="{{ url_for('products.inventory') }}">Volver al inventario</a>
+{% endblock %}

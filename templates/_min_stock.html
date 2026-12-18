@@ -1,0 +1,7 @@
+<label for="min-stock" class="form-label">Stock mínimo de reposición</label>
+<input class="form-control" type="number" min="0" max="2147483647" step="1"
+       name="min_stock" id="min-stock" aria-describedby="minimum-help"
+       value="{{ form.get('min_stock', default_min_stock) }}">
+<div class="form-text" id="minimum-help">
+    Si lo dejas vacío se usan {{ default_min_stock }} unidades. Con 0 se desactiva la reposición.
+</div>

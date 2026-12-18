@@ -4,6 +4,9 @@ from bson.decimal128 import Decimal128
 from bson.errors import InvalidDocument
 from urllib.parse import urlparse
 
+DEFAULT_MIN_STOCK = 5
+
+
 def normalize_image(image):
     if not isinstance(image, str):
         return ""
@@ -13,12 +16,13 @@ def normalize_image(image):
 class Product:
 
     def __init__(self, name, description, price,
-                 stock, category, image):
+                 stock, category, image, min_stock=DEFAULT_MIN_STOCK):
 
         self.name = name
         self.description = description
         self.price = price
         self.stock = stock
+        self.min_stock = min_stock
         self.category = category
         self.image = normalize_image(image)
 
@@ -28,6 +32,7 @@ class Product:
             "description": self.description,
             "price": Decimal128(self.price),
             "stock": self.stock,
+            "min_stock": self.min_stock,
             "category": self.category,
             "image": self.image
         }
@@ -96,6 +101,9 @@ def validate_product(form):
     description = form.get("description", "").strip()
     category = form.get("category", "").strip()
     image = normalize_image(form.get("image"))
+    minimum = form.get("min_stock", "").strip() or str(DEFAULT_MIN_STOCK)
+    if not minimum.isdecimal() or len(minimum) > 10 or int(minimum) > 2147483647:
+        errors.append("El stock mínimo debe ser un entero entre 0 y 2147483647.")
 
     if not name:
         errors.append("El nombre es obligatorio.")
@@ -139,7 +147,7 @@ def validate_product(form):
 
     product = Product(
         name, description, price,
-        stock, category, image
+        stock, category, image, int(minimum)
     )
 
     return product, []

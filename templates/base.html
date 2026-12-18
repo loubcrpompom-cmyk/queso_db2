@@ -37,6 +37,10 @@
                         </a>
                     </li>
                     <li class="nav-item">
+                        <a class="nav-link{% if request.endpoint == 'products.restock' %} active{% endif %}"
+                           href="{{ url_for('products.restock') }}">Reposición</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link{% if request.endpoint == 'products.notification_history' %} active{% endif %}"
                            href="{{ url_for('products.notification_history') }}">
                             Notificaciones

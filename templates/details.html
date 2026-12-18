@@ -37,6 +37,11 @@
             </p>
 
             <p>
+                <strong>Mínimo de reposición:</strong>
+                {{ product.get('min_stock', default_min_stock) }}
+            </p>
+
+            <p>
                 <strong>Precio:</strong>
                 Bs. {{ product.price }}
             </p>
