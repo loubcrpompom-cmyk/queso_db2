@@ -7,7 +7,7 @@ from flask import Blueprint, abort, redirect, render_template, request, url_for
 import repository
 from notifications import generate_notification, check_out_of_stock
 from product import (SORT_OPTIONS, build_product_filters, build_product_sort,
-                     validate_product)
+                     validate_movement, validate_product)
 
 bp = Blueprint("products", __name__)
 
@@ -117,6 +117,35 @@ def product_detail(id):
     return render_template("details.html", product=product)
 
 
+@bp.route("/products/<id>/movements/new", methods=["GET", "POST"])
+def new_movement(id):
+    product = repository.find_product(id)
+    if product is None:
+        return product_not_found()
+
+    errors = []
+    status = 200
+    if request.method == "POST":
+        movement, errors = validate_movement(request.form, product["stock"])
+        status = 400
+        if not errors:
+            updated = repository.register_movement(id, movement)
+            if updated is not None:
+                generate_notification("PRODUCT_UPDATED", id, updated)
+                check_out_of_stock(id, updated, previous_stock=movement["before"])
+                return redirect(url_for("products.product_detail", id=id), code=303)
+
+            product = repository.find_product(id)
+            if product is None:
+                return product_not_found()
+            errors = ["El stock cambió. Revisa el saldo antes de volver a guardar."]
+            status = 409
+
+    return render_template(
+        "movement.html", product=product, form=request.form, errors=errors
+    ), status
+
+
 @bp.route("/products/<id>/edit", methods=["GET", "POST"])
 def edit_product(id):
     existing_product = repository.find_product(id)
@@ -125,33 +154,23 @@ def edit_product(id):
         return product_not_found()
 
     if request.method == "POST":
-        product, errors = validate_product(request.form)
+        form = request.form.to_dict()
+        form["stock"] = existing_product["stock"]
+        product, errors = validate_product(form)
 
         if errors:
             return render_template(
                 "edit.html",
                 errors=errors,
-                form=existing_product,
+                form=form,
                 product_id=id,
             ), 400
 
-        previous_product = repository.update_product(id, product)
-        if previous_product is None:
+        updated = repository.update_product(id, product)
+        if updated is None:
             return product_not_found()
 
-        product_data = product.toDBCollection()
-
-        generate_notification(
-            "PRODUCT_UPDATED",
-            id,
-            product_data
-        )
-
-        check_out_of_stock(
-            id,
-            product_data,
-            previous_stock=previous_product["stock"]
-        )
+        generate_notification("PRODUCT_UPDATED", id, updated)
         return redirect(url_for("products.product_detail", id=id))
 
     return render_template(

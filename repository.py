@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 
 from bson.objectid import ObjectId
+from pymongo import ReturnDocument
 
 from database import dbConnection
 
@@ -77,9 +78,26 @@ def insert_product(product):
 
 
 def update_product(product_id, product):
+    fields = product.toDBCollection()
+    # Una edición abierta antes de una venta no debe restaurar el stock anterior.
+    del fields["stock"]
     return _products().find_one_and_update(
         {"_id": ObjectId(product_id)},
-        {"$set": product.toDBCollection()},
+        {"$set": fields},
+        return_document=ReturnDocument.AFTER,
+    )
+
+
+def register_movement(product_id, movement):
+    """Condiciona ambas escrituras al saldo que se validó en la ruta."""
+    return _products().find_one_and_update(
+        {"_id": ObjectId(product_id), "stock": movement["before"]},
+        {
+            "$set": {"stock": movement["after"]},
+            "$push": {"movements": {**movement, "date": datetime.now(timezone.utc)}},
+        },
+        projection={"movements": 0},
+        return_document=ReturnDocument.AFTER,
     )
 
 

@@ -99,6 +99,7 @@ disponible, la aplicación muestra un aviso claro en lugar de fallar.
 | Ficha de la prenda | `/products/<id>` | GET | `details.html` |
 | Edición | `/products/<id>/edit` | GET, POST | `edit.html` |
 | Confirmar eliminación | `/products/<id>/delete` | GET, POST | `delete.html` |
+| Registrar movimiento | `/products/<id>/movements/new` | GET, POST | `movement.html` |
 
 En la parte superior del listado se muestra un **resumen del inventario**
 (prendas registradas, unidades en stock y prendas agotadas). Se calcula con
@@ -154,6 +155,24 @@ Cada documento de la colección `products` tiene:
 | `stock` | entero | 0 o mayor |
 | `category` | texto | obligatorio |
 | `image` | texto | opcional; si se indica debe ser una URL `http`/`https` (si queda vacía se muestra `static/img/prenda-sin-imagen.png`) |
+
+## HU-20 · Entradas y salidas
+
+Al crear una prenda se indica el stock inicial. Después, desde la ficha,
+elige **Registrar movimiento**, indica el tipo, la cantidad entera positiva
+y un motivo de hasta 250 caracteres. La edición general conserva el saldo.
+
+MongoDB actualiza `stock` y agrega a `movements` el tipo, la cantidad, el
+motivo, la fecha UTC y ambos saldos en una operación sobre la prenda.
+Si otra operación cambió el saldo durante el registro, se pide revisarlo.
+Una salida superior al disponible se rechaza. Al llegar a cero se genera
+la notificación de agotado. El historial pertenece a la prenda y se elimina
+con ella. Para historiales muy grandes conviene separar los movimientos
+en una colección y usar transacciones.
+
+Con MongoDB local activo, ejecuta `python -m unittest discover -s tests -v`.
+Las pruebas usan bases temporales en 127.0.0.1 (puerto `TEST_MONGO_PORT`,
+por defecto 27017), independientes del archivo `.env`.
 
 ## Solución de problemas
 

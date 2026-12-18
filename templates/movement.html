@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Registrar movimiento{% endblock %}
+{% block content %}
+<div class="card shadow-sm p-4 mx-auto" style="max-width: 640px;">
+    <h1 class="h3">Registrar movimiento</h1>
+    <p>{{ product.name }} · Stock actual <strong>{{ product.stock }}</strong></p>
+    {% if errors %}
+        <div class="alert alert-danger" role="alert">
+            {% for error in errors %}<div>{{ error }}</div>{% endfor %}
+        </div>
+    {% endif %}
+    <form method="post">
+        <label for="type" class="form-label">Tipo de movimiento</label>
+        <select id="type" name="type" class="form-select mb-3" required>
+            <option value="">Selecciona el tipo</option>
+            {% for kind in ['entrada', 'salida'] %}
+                <option value="{{ kind }}" {% if form.get('type') == kind %}selected{% endif %}>
+                    {{ kind|capitalize }}
+                </option>
+            {% endfor %}
+        </select>
+        <label for="quantity" class="form-label">Cantidad de unidades</label>
+        <input id="quantity" name="quantity" type="number" min="1" step="1" required
+               class="form-control mb-3" value="{{ form.get('quantity', '') }}">
+        <label for="reason" class="form-label">Motivo</label>
+        <input id="reason" name="reason" required maxlength="250" class="form-control mb-4"
+               value="{{ form.get('reason', '') }}" placeholder="Ej. Compra a proveedor o venta">
+        <button class="btn btn-dark" type="submit">Guardar movimiento</button>
+        <a class="btn btn-secondary" href="{{ url_for('products.product_detail', id=product._id) }}">Cancelar</a>
+    </form>
+</div>
+{% endblock %}
