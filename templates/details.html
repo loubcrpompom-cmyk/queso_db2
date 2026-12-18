@@ -18,11 +18,12 @@
 
     <div class="row g-4">
 
-        <img src="{{ product_image(product.get('image')) }}"
-     alt="{{ product.name }}"
-     class="img-fluid rounded"
-     data-fallback="{{ default_product_image() }}"
-     onerror="this.onerror=null; this.src=this.dataset.fallback;">
+        <div class="col-md-5">
+            <img src="{{ product_image(product.get('image')) }}"
+                 alt="{{ product.name }}"
+                 class="img-fluid rounded"
+                 data-fallback="{{ default_product_image() }}"
+                 onerror="this.onerror=null; this.src=this.dataset.fallback;">
         </div>
 
         <div class="col-md-7">
@@ -48,6 +49,8 @@
             </p>
 
             <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('products.new_movement', id=product._id) }}"
+                   class="btn btn-primary">Registrar movimiento</a>
                 <a href="{{ url_for('products.edit_product', id=product._id) }}"
                    class="btn btn-dark">
                     Editar prenda

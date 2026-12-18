@@ -89,6 +89,35 @@ def build_product_sort(sort):
     return SORT_OPTIONS[sort][1], []
 
 
+MAX_STOCK = 2147483647
+
+
+def validate_movement(form, stock):
+    kind = form.get("type", "")
+    reason = form.get("reason", "").strip()
+    raw_quantity = form.get("quantity", "").strip()
+    errors = []
+    if kind not in ("entrada", "salida"):
+        errors.append("Selecciona una entrada o una salida.")
+    if not reason or len(reason) > 250:
+        errors.append("El motivo es obligatorio y admite hasta 250 caracteres.")
+    if not raw_quantity.isdecimal() or len(raw_quantity) > 10 or int(raw_quantity) < 1:
+        errors.append("La cantidad debe ser un entero positivo.")
+    if errors:
+        return None, errors
+
+    quantity = int(raw_quantity)
+    after = stock + quantity if kind == "entrada" else stock - quantity
+    if after < 0:
+        return None, ["La salida supera el stock disponible."]
+    if after > MAX_STOCK:
+        return None, [f"El stock no puede superar {MAX_STOCK} unidades."]
+    return {
+        "type": kind, "quantity": quantity, "reason": reason,
+        "before": stock, "after": after,
+    }, []
+
+
 def validate_product(form):
     errors = []
 
@@ -128,7 +157,7 @@ def validate_product(form):
     try:
         stock = int(form.get("stock", ""))
 
-        if stock < 0 or stock > 2147483647:
+        if stock < 0 or stock > MAX_STOCK:
             raise ValueError()
 
     except ValueError:

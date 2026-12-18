@@ -55,12 +55,10 @@
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Stock</label>
-            <input type="number" name="stock"
-                   class="form-control"
-                   min="0" step="1"
-                   value="{{ form.get('stock', '') }}"
-                   required>
+            <strong>Stock actual:</strong> {{ form.stock }} unidades.
+            <a href="{{ url_for('products.new_movement', id=product_id) }}">
+                Registrar entrada o salida
+            </a>
         </div>
 
         <div class="mb-3">
