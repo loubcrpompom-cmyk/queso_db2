@@ -1,0 +1,145 @@
+from decimal import Decimal, InvalidOperation
+from re import escape
+from bson.decimal128 import Decimal128
+from bson.errors import InvalidDocument
+from urllib.parse import urlparse
+
+def normalize_image(image):
+    if not isinstance(image, str):
+        return ""
+
+    return image.strip()
+
+class Product:
+
+    def __init__(self, name, description, price,
+                 stock, category, image):
+
+        self.name = name
+        self.description = description
+        self.price = price
+        self.stock = stock
+        self.category = category
+        self.image = normalize_image(image)
+
+    def toDBCollection(self):
+        return {
+            "name": self.name,
+            "description": self.description,
+            "price": Decimal128(self.price),
+            "stock": self.stock,
+            "category": self.category,
+            "image": self.image
+        }
+
+
+def build_product_filters(filters):
+    query = {}
+    errors = []
+
+    if filters["name"]:
+        query["name"] = {"$regex": escape(filters["name"]), "$options": "i"}
+
+    if filters["category"]:
+        query["category"] = filters["category"]
+
+    bounds = {}
+    for field, operator, label in (
+        ("min_price", "$gte", "mínimo"),
+        ("max_price", "$lte", "máximo"),
+    ):
+        if not filters[field]:
+            continue
+
+        try:
+            price = Decimal(filters[field])
+            if not price.is_finite() or price < 0:
+                raise ValueError()
+            bounds[operator] = Decimal128(price)
+        except (ArithmeticError, ValueError):
+            errors.append(f"El precio {label} debe ser un número no negativo.")
+
+    if "$gte" in bounds and "$lte" in bounds:
+        if bounds["$gte"].to_decimal() > bounds["$lte"].to_decimal():
+            errors.append("El precio máximo debe ser igual o mayor al mínimo.")
+
+    if bounds:
+        query["price"] = bounds
+
+    return query, errors
+
+
+# Criterios de orden disponibles: clave -> (texto visible, orden en MongoDB).
+# Siempre se desempata por nombre y _id para que el orden sea estable.
+SORT_OPTIONS = {
+    "name_asc": ("Nombre (A a Z)", [("name", 1), ("_id", 1)]),
+    "price_asc": ("Precio (menor a mayor)", [("price", 1), ("name", 1), ("_id", 1)]),
+    "price_desc": ("Precio (mayor a menor)", [("price", -1), ("name", 1), ("_id", 1)]),
+}
+
+
+def build_product_sort(sort):
+    """Devuelve (orden de MongoDB o None, lista de errores)."""
+    if not sort:
+        return None, []
+
+    if sort not in SORT_OPTIONS:
+        return None, ["El criterio de orden no es válido."]
+
+    return SORT_OPTIONS[sort][1], []
+
+
+def validate_product(form):
+    errors = []
+
+    name = form.get("name", "").strip()
+    description = form.get("description", "").strip()
+    category = form.get("category", "").strip()
+    image = normalize_image(form.get("image"))
+
+    if not name:
+        errors.append("El nombre es obligatorio.")
+
+    if not description:
+        errors.append("La descripción es obligatoria.")
+
+    if not category:
+        errors.append("La categoría es obligatoria.")
+
+    if image:
+        try:
+            url = urlparse(image)
+            if url.scheme not in ("http", "https") or not url.hostname:
+                raise ValueError()
+        except ValueError:
+            errors.append("Ingrese una URL de imagen válida.")
+
+    try:
+        price = Decimal(form.get("price", ""))
+
+        if not price.is_finite() or price <= 0:
+            raise ValueError()
+
+        Decimal128(price)
+
+    except (InvalidOperation, ValueError, ArithmeticError):
+        errors.append("El precio debe ser un número mayor a cero.")
+
+    try:
+        stock = int(form.get("stock", ""))
+
+        if stock < 0 or stock > 2147483647:
+            raise ValueError()
+
+    except ValueError:
+        errors.append("El stock debe ser un entero no negativo.")
+
+    if errors:
+        return None, errors
+
+    product = Product(
+        name, description, price,
+        stock, category, image
+    )
+
+    return product, []

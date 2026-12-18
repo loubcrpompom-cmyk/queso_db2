@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Historial de reportes{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('products.inventory') }}">Inventario</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Historial de reportes</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <h1 class="h2 mb-0">Historial de reportes</h1>
+    <a href="{{ url_for('products.inventory_report') }}" class="btn btn-dark">Reporte actual</a>
+</div>
+
+<ul class="list-group">
+    {% for report in reports %}
+        <li class="list-group-item">
+            <a href="{{ url_for('products.report_detail', id=report._id) }}">
+                Reporte del {{ report.generated_at.strftime('%d/%m/%Y %H:%M:%S') }} UTC
+            </a>
+        </li>
+    {% else %}
+        <li class="list-group-item">Todavía no hay reportes guardados.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

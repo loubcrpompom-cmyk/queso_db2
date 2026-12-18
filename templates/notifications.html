@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Notificaciones{% endblock %}
+
+{% block content %}
+<h1 class="h2">Historial de notificaciones</h1>
+<p>No leídas: <strong>{{ unread_count }}</strong></p>
+
+<form class="d-flex flex-wrap align-items-end gap-2 mb-4"
+      method="get" action="{{ url_for('products.notification_history') }}">
+    <div>
+        <label class="form-label" for="notification-type">Tipo de evento</label>
+        <select class="form-select" id="notification-type" name="type">
+            <option value="">Todos los eventos</option>
+            {% for value, label in notification_types.items() %}
+                <option value="{{ value }}"{% if value == selected_type %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button class="btn btn-dark" type="submit">Filtrar</button>
+    {% if selected_type %}
+        <a class="btn btn-outline-secondary"
+           href="{{ url_for('products.notification_history') }}">Limpiar filtro</a>
+    {% endif %}
+</form>
+
+<ul class="list-group">
+    {% for notification in notifications %}
+        <li class="list-group-item d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <p class="mb-1">{{ notification.message }}</p>
+                <small class="text-body-secondary">
+                    {{ notification_types.get(notification.type, notification.type) }} ·
+                    <time datetime="{{ notification.created_at.strftime('%Y-%m-%dT%H:%M:%SZ') }}">
+                        {{ notification.created_at.strftime('%d/%m/%Y %H:%M:%S') }} UTC
+                    </time>
+                </small>
+            </div>
+            {% if notification.read %}
+                <span class="text-body-secondary">Leída</span>
+            {% else %}
+                <form method="post" action="{{ url_for('products.read_notification', id=notification._id) }}">
+                    <input type="hidden" name="type" value="{{ selected_type }}">
+                    <button class="btn btn-outline-dark btn-sm" type="submit">Marcar como leída</button>
+                </form>
+            {% endif %}
+        </li>
+    {% else %}
+        <li class="list-group-item">No hay notificaciones para mostrar.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

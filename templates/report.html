@@ -1,0 +1,133 @@
+
+{% extends "base.html" %}
+
+{% block title %}Reporte de inventario{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="{{ url_for('products.inventory') }}">
+                Inventario
+            </a>
+        </li>
+        <li class="breadcrumb-item active">
+            Reporte por categoría
+        </li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between
+            align-items-center gap-3 mb-4">
+
+    <h1 class="h2 mb-0">
+        {% block report_heading %}Reporte de inventario por categoría{% endblock %}
+    </h1>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('products.report_history') }}" class="btn btn-outline-dark">
+            Historial de reportes
+        </a>
+        {% block report_actions %}
+            <form method="post" action="{{ url_for('products.inventory_report') }}">
+                <button type="submit" class="btn btn-dark">Generar y guardar reporte</button>
+            </form>
+        {% endblock %}
+    </div>
+
+</div>
+
+{% block report_date %}{% endblock %}
+
+<div class="row g-3 mb-4">
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card shadow-sm p-3 h-100">
+            <p class="text-muted">Categorías</p>
+            <h2>{{ total_categories }}</h2>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card shadow-sm p-3 h-100">
+            <p class="text-muted">Productos registrados</p>
+            <h2>{{ total_products }}</h2>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card shadow-sm p-3 h-100">
+            <p class="text-muted">Unidades disponibles</p>
+            <h2>{{ total_stock }}</h2>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card shadow-sm p-3 h-100">
+            <p class="text-muted">Valor del inventario</p>
+            <h2>Bs. {{ "%.2f"|format(total_value) }}</h2>
+        </div>
+    </div>
+
+</div>
+
+{% if report %}
+
+<div class="card shadow-sm p-3">
+
+    <h2 class="h5 mb-3">Resumen por categoría</h2>
+
+    <div class="table-responsive">
+
+        <table class="table table-striped table-hover
+                      align-middle">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Categoría</th>
+                    <th>Productos</th>
+                    <th>Stock total</th>
+                    <th>Valor del inventario (Bs.)</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for category in report %}
+                <tr>
+                    <td>{{ category._id or "Sin categoría" }}</td>
+                    <td>{{ category.total_products }}</td>
+                    <td>{{ category.total_stock }}</td>
+                    <td>
+                        {{ "%.2f"|format(category.total_value) }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+            <tfoot class="table-secondary fw-bold">
+                <tr>
+                    <td>Total</td>
+                    <td>{{ total_products }}</td>
+                    <td>{{ total_stock }}</td>
+                    <td>{{ "%.2f"|format(total_value) }}</td>
+                </tr>
+            </tfoot>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+    El inventario de este reporte está vacío.
+</div>
+
+{% endif %}
+
+{% endblock %}
