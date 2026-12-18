@@ -52,6 +52,8 @@
                    class="btn btn-dark">
                     Editar prenda
                 </a>
+                <a href="{{ url_for('products.movement_history', id=product._id) }}"
+                   class="btn btn-outline-dark">Historial de movimientos</a>
                 <a href="{{ url_for('products.delete_product', id=product._id) }}"
                    class="btn btn-outline-danger">
                     Eliminar prenda

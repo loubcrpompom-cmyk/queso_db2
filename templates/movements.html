@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Movimientos de {{ product.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
+    <h1 class="h2 mb-0">Historial de movimientos</h1>
+    <a class="btn btn-secondary" href="{{ url_for('products.product_detail', id=product._id) }}">
+        Volver a la ficha
+    </a>
+</div>
+<div class="card shadow-sm p-4">
+    <h2 class="h4">{{ product.name }}</h2>
+    <p>Stock actual <strong>{{ product.stock }}</strong></p>
+    <nav class="nav nav-pills mb-3" aria-label="Filtrar movimientos">
+        {% for kind, label in [('', 'Todos'), ('entrada', 'Entradas'), ('salida', 'Salidas')] %}
+            <a href="{{ url_for('products.movement_history', id=product._id, type=kind) }}"
+               class="nav-link{% if selected_type == kind %} active{% endif %}"
+               {% if selected_type == kind %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+    {% if product.movements %}
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Fecha (UTC)</th><th>Tipo</th><th>Motivo</th>
+                        <th>Cantidad</th><th>Stock anterior</th><th>Stock resultante</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for movement in product.movements %}
+                        <tr>
+                            <td class="text-nowrap">{{ movement.date.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                            <td>{{ movement.type|capitalize }}</td>
+                            <td class="text-break">{{ movement.reason }}</td>
+                            <td>{{ movement.quantity }}</td>
+                            <td>{{ movement.before }}</td>
+                            <td>{{ movement.after }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% elif selected_type %}
+        <p class="alert alert-info mb-0">No hay movimientos que coincidan con el filtro.</p>
+    {% else %}
+        <p class="alert alert-info mb-0">Esta prenda aún no tiene movimientos.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -181,6 +181,18 @@ def delete_product(id):
     return render_template("delete.html", product=product)
 
 
+@bp.get("/products/<id>/movements")
+def movement_history(id):
+    kind = request.args.get("type", "")
+    if kind not in ("", "entrada", "salida"):
+        abort(400, description="Tipo de movimiento inválido.")
+
+    product = repository.movement_history(id, kind)
+    if product is None:
+        return product_not_found()
+    return render_template("movements.html", product=product, selected_type=kind)
+
+
 @bp.route("/products/report", methods=["GET", "POST"])
 def inventory_report():
     report = repository.inventory_report_by_category()

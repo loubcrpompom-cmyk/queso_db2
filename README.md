@@ -97,6 +97,7 @@ disponible, la aplicación muestra un aviso claro en lugar de fallar.
 | Listado y filtros | `/products` | GET | `index.html` |
 | Registro | `/products/new` | GET, POST | `new.html` |
 | Ficha de la prenda | `/products/<id>` | GET | `details.html` |
+| Historial de movimientos | `/products/<id>/movements` | GET | `movements.html` |
 | Edición | `/products/<id>/edit` | GET, POST | `edit.html` |
 | Confirmar eliminación | `/products/<id>/delete` | GET, POST | `delete.html` |
 
@@ -115,6 +116,14 @@ Orden del listado (parámetro `sort`, se combina con los filtros):
 `name_asc` (nombre de A a Z), `price_asc` (precio de menor a mayor) y
 `price_desc` (precio de mayor a menor). Ejemplo:
 `/products?category=Camisas&sort=price_desc`.
+
+## HU-21 · Historial por prenda
+
+Desde la ficha abre **Historial de movimientos**. El listado muestra primero
+los movimientos más recientes con fecha UTC, tipo, motivo, cantidad y saldos.
+Los filtros `?type=entrada` y `?type=salida` actúan sobre el arreglo
+`movements` de la prenda seleccionada. MongoDB filtra y ordena los resultados
+con `$filter` y `$sortArray`. Una prenda anterior a la HU-20 empieza sin historial.
 
 ## Estructura del proyecto
 
