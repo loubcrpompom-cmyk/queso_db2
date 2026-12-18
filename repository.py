@@ -21,7 +21,7 @@ def list_products(query=None, sort=None):
     La colación `es` (strength 2) hace que el orden por nombre ignore
     mayúsculas/minúsculas y respete el alfabeto español.
     """
-    cursor = _products().find(query or {}).collation(
+    cursor = _products().find(query or {}, {"movements": 0}).collation(
         {"locale": "es", "strength": 2}
     )
     if sort:
@@ -70,7 +70,27 @@ def find_product(product_id):
     """Devuelve el documento o None (también si el id no es válido)."""
     if not is_valid_id(product_id):
         return None
-    return _products().find_one({"_id": ObjectId(product_id)})
+    return _products().find_one({"_id": ObjectId(product_id)}, {"movements": 0})
+
+
+def movement_history(product_id, kind=""):
+    """Devuelve solo la ficha básica y los movimientos solicitados."""
+    if not is_valid_id(product_id):
+        return None
+
+    movements = {"$ifNull": ["$movements", []]}
+    if kind:
+        movements = {"$filter": {
+            "input": movements,
+            "cond": {"$eq": ["$$this.type", kind]},
+        }}
+
+    return _products().find_one(
+        {"_id": ObjectId(product_id)},
+        {"name": 1, "stock": 1, "movements": {"$sortArray": {
+            "input": {"$reverseArray": movements}, "sortBy": {"date": -1}
+        }}},
+    )
 
 
 def insert_product(product):
