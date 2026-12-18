@@ -3,12 +3,13 @@ from flask import Flask, render_template, url_for
 from pymongo.errors import ConnectionFailure
 
 from routes import bp as products_bp
-from product import normalize_image
+from product import DEFAULT_MIN_STOCK, normalize_image
 
 
 def create_app():
     app = Flask(__name__)
     app.register_blueprint(products_bp)
+    app.jinja_env.globals["default_min_stock"] = DEFAULT_MIN_STOCK
 
     @app.template_global()
     def default_product_image():

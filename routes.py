@@ -81,6 +81,11 @@ def inventory():
     ), 400 if errors else 200
 
 
+@bp.get("/products/restock")
+def restock():
+    return render_template("restock.html", products=repository.products_to_restock())
+
+
 @bp.route("/products/new", methods=["GET", "POST"])
 def new_product():
     if request.method == "POST":

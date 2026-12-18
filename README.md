@@ -95,6 +95,7 @@ disponible, la aplicación muestra un aviso claro en lugar de fallar.
 | Vista | Ruta | Métodos | Plantilla |
 |-------|------|---------|-----------|
 | Listado y filtros | `/products` | GET | `index.html` |
+| Reposición | `/products/restock` | GET | `restock.html` |
 | Registro | `/products/new` | GET, POST | `new.html` |
 | Ficha de la prenda | `/products/<id>` | GET | `details.html` |
 | Historial de movimientos | `/products/<id>/movements` | GET | `movements.html` |
@@ -152,6 +153,17 @@ queso_db2/
     └── db_error.html    # MongoDB no disponible
 ```
 
+## HU-22 · Reposición
+
+Configura el mínimo al registrar o editar una prenda. Si se deja vacío o
+la prenda no tiene este campo, se usan 5 unidades. El valor 0 desactiva
+la reposición para esa prenda. El indicador general de stock bajo de HU-12
+se mantiene independiente del mínimo personalizado.
+
+Abre **Reposición** en el menú. MongoDB compara el stock con el mínimo
+de cada prenda y ordena los faltantes de mayor a menor. Al alcanzar el
+mínimo, la prenda desaparece de la próxima consulta sin actualizar otra lista.
+
 ## Modelo de datos
 
 Cada documento de la colección `products` tiene:
@@ -162,6 +174,7 @@ Cada documento de la colección `products` tiene:
 | `description` | texto | obligatorio |
 | `price` | Decimal128 | número mayor a 0 |
 | `stock` | entero | 0 o mayor |
+| `min_stock` | entero | mínimo de reposición, 5 por defecto |
 | `category` | texto | obligatorio |
 | `image` | texto | opcional; si se indica debe ser una URL `http`/`https` (si queda vacía se muestra `static/img/prenda-sin-imagen.png`) |
 

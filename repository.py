@@ -5,6 +5,7 @@ from bson.objectid import ObjectId
 from pymongo import ReturnDocument
 
 from database import dbConnection
+from product import DEFAULT_MIN_STOCK
 
 
 def _products():
@@ -35,6 +36,19 @@ def list_categories():
          if isinstance(category, str) and category.strip()},
         key=str.casefold,
     )
+
+
+def products_to_restock():
+    """Calcula el faltante en cada consulta, incluso en prendas anteriores."""
+    return _products().aggregate([
+        {"$project": {
+            "name": 1, "category": 1, "stock": 1,
+            "min_stock": {"$ifNull": ["$min_stock", DEFAULT_MIN_STOCK]},
+        }},
+        {"$match": {"$expr": {"$lt": ["$stock", "$min_stock"]}}},
+        {"$set": {"missing": {"$subtract": ["$min_stock", "$stock"]}}},
+        {"$sort": {"missing": -1, "name": 1, "_id": 1}},
+    ])
 
 
 def inventory_summary():
