@@ -5,9 +5,10 @@ de una tienda de ropa, hecho con **Flask**, **Jinja2**, **Bootstrap 5** y
 **MongoDB**. Permite registrar, listar, buscar/filtrar, ver, editar y eliminar
 prendas. Amplía el repositorio base Python-Flask-MongoDB.
 
-## Video de presentación
+## Videos de presentación
 
-[Ver la demostración del sprint final en YouTube](https://youtu.be/SYLkMLx04xE)
+- [HU-20 a HU-22 · Demostración de Edward Mancilla](https://youtu.be/ZH4mnmj7o50) — Registro de entradas y salidas, historial de movimientos y reposición de prendas con Flask y MongoDB Atlas.
+- [HU-12 a HU-19 · Demostración del equipo Queso](https://youtu.be/SYLkMLx04xE) — Estados de stock, imágenes, orden del inventario, notificaciones y reportes.
 
 ## Requisitos
 
